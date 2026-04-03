@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VladCRM — Vladisystems 2026</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ============================================================
+     TOAST CONTAINER
+     ============================================================ -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- ============================================================
+     APP WRAPPER
+     ============================================================ -->
+<div class="app-wrapper">
+
+  <!-- =========================================================
+       SIDEBAR
+       ========================================================= -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-badge">
+        <div class="logo-icon">🗂️</div>
+        <div>
+          <div class="logo-text">VladCRM</div>
+          <div class="logo-sub">COBOL · MySQL · v1.0</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <a class="nav-item" data-section="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a class="nav-item" data-section="contactos">
+        <span class="nav-icon">👥</span> Contactos
+      </a>
+      <a class="nav-item" data-section="historial">
+        <span class="nav-icon">📋</span> Historial
+      </a>
+
+      <div class="nav-section-label">Herramientas</div>
+      <a class="nav-item" data-section="vcf">
+        <span class="nav-icon">📱</span> Ciclo VCF
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="api-status">
+        <div class="status-dot"></div>
+        <span class="status-label">API Bridge :5000</span>
+        <span class="status-value">online</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       MAIN CONTENT
+       ========================================================= -->
+  <div class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="hamburger" id="hamburger">☰</button>
+        <span class="topbar-title" id="topbar-title">📊 Dashboard</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" id="btn-nuevo-cliente">
+          ＋ Nuevo Contacto
+        </button>
+      </div>
+    </header>
+
+    <!-- COBOL BANNER (visible tras operaciones) -->
+    <div id="cobol-banner" class="cobol-banner" style="margin:16px 28px 0"></div>
+
+    <!-- PAGE BODY -->
+    <div class="page-body">
+
+      <!-- ======================================================
+           SECCIÓN: DASHBOARD
+           ====================================================== -->
+      <section id="sec-dashboard" class="section">
+
+        <div class="stats-grid">
+          <div class="stat-card cyan">
+            <span class="stat-icon">👥</span>
+            <div class="stat-value" id="stat-total">—</div>
+            <div class="stat-label">Total Contactos</div>
+          </div>
+          <div class="stat-card green">
+            <span class="stat-icon">✅</span>
+            <div class="stat-value" id="stat-activos">—</div>
+            <div class="stat-label">Activos</div>
+          </div>
+          <div class="stat-card red">
+            <span class="stat-icon">🔴</span>
+            <div class="stat-value" id="stat-inactivos">—</div>
+            <div class="stat-label">Inactivos</div>
+          </div>
+          <div class="stat-card blue">
+            <span class="stat-icon">🤝</span>
+            <div class="stat-value" id="stat-clientes">—</div>
+            <div class="stat-label">Clientes</div>
+          </div>
+          <div class="stat-card purple">
+            <span class="stat-icon">🎯</span>
+            <div class="stat-value" id="stat-prospectos">—</div>
+            <div class="stat-label">Prospectos</div>
+          </div>
+          <div class="stat-card orange">
+            <span class="stat-icon">⭐</span>
+            <div class="stat-value" id="stat-priorit">—</div>
+            <div class="stat-label">Prioritarios</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Contactos Recientes</span>
+            <button class="btn btn-secondary btn-sm" id="btn-nuevo-cliente-2">Ver todos →</button>
+          </div>
+          <div class="table-wrapper" style="border:none;border-radius:0">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Teléfono</th>
+                  <th>Categoría</th>
+                  <th>Estado</th>
+                  <th>Fuente</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-recientes">
+                <tr><td colspan="5" style="text-align:center;padding:30px">
+                  <div class="spinner"></div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ======================================================
+           SECCIÓN: CONTACTOS
+           ====================================================== -->
+      <section id="sec-contactos" class="section">
+
+        <!-- Filtros -->
+        <div class="filters-bar">
+          <div class="search-box">
+            <input type="text" id="filtro-texto" placeholder="Buscar por nombre, teléfono o correo…" />
+          </div>
+          <select id="filtro-categoria">
+            <option value="">Todas las categorías</option>
+            <option value="cliente">Cliente</option>
+            <option value="prospecto">Prospecto</option>
+            <option value="proveedor">Proveedor</option>
+            <option value="inactivo">Inactivo</option>
+            <option value="prioritario">Prioritario</option>
+          </select>
+          <select id="filtro-estado">
+            <option value="">Todos los estados</option>
+            <option value="activo">Activo</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" id="btn-limpiar-filtros">✕ Limpiar</button>
+        </div>
+
+        <!-- Tabla -->
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>Correo</th>
+                <th>Categoría</th>
+                <th>Estado</th>
+                <th>Fuente</th>
+                <th style="text-align:right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-contactos">
+              <tr><td colspan="7" style="text-align:center;padding:30px">
+                <div class="spinner"></div>
+              </td></tr>
+            </tbody>
+          </table>
+          <div class="pagination">
+            <span class="pagination-info" id="pag-info">—</span>
+            <div class="pagination-controls" id="pag-controles"></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ======================================================
+           SECCIÓN: HISTORIAL
+           ====================================================== -->
+      <section id="sec-historial" class="section">
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Todas las Interacciones</span>
+            <select id="filtro-tipo-hist" style="font-size:12px;padding:6px 10px">
+              <option value="">Todos los tipos</option>
+              <option value="llamada">📞 Llamada</option>
+              <option value="whatsapp">💬 WhatsApp</option>
+              <option value="email">✉️ Email</option>
+            </select>
+          </div>
+          <div class="timeline" id="historial-timeline">
+            <div style="text-align:center;padding:30px"><div class="spinner"></div></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ======================================================
+           SECCIÓN: CICLO VCF
+           ====================================================== -->
+      <section id="sec-vcf" class="section">
+
+        <div class="vcf-panels">
+
+          <!-- IMPORTAR -->
+          <div class="vcf-card">
+            <span class="vcf-icon">📥</span>
+            <div class="vcf-title">Importar VCF</div>
+            <div class="vcf-desc">
+              Sube un archivo .vcf desde tu celular Android o iPhone.<br>
+              COBOL detecta duplicados y genera el log automáticamente.
+            </div>
+            <div class="file-upload-area" id="vcf-dropzone">
+              <label class="file-upload-label" for="vcf-file-input">
+                <span>Haz clic</span> o arrastra tu .vcf aquí
+              </label>
+              <input type="file" id="vcf-file-input" accept=".vcf" />
+            </div>
+            <button class="btn btn-primary" id="btn-importar-vcf" disabled style="width:100%">
+              📥 Importar VCF
+            </button>
+            <div class="log-box" id="log-importar"></div>
+          </div>
+
+          <!-- EXPORTAR -->
+          <div class="vcf-card">
+            <span class="vcf-icon">📤</span>
+            <div class="vcf-title">Exportar VCF</div>
+            <div class="vcf-desc">
+              Genera un VCF actualizado con todos tus contactos.<br>
+              Compatible con Android e iPhone. Nombre incluye la fecha del día.
+            </div>
+            <div style="background:var(--bg-deep);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px;text-align:left">
+              <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);margin-bottom:8px">CICLO VCF COMPLETO</div>
+              <div style="font-size:12px;color:var(--text-secondary);line-height:2">
+                📱 Celular → VCF → COBOL IMPORTAR<br>
+                🗄️ MySQL → CRM → COBOL EXPORTAR<br>
+                📲 VCF → Celular (actualizado)
+              </div>
+            </div>
+            <button class="btn btn-success" id="btn-exportar-vcf" style="width:100%">
+              📤 Exportar VCF
+            </button>
+            <div class="log-box" id="log-exportar"></div>
+          </div>
+
+        </div>
+
+        <!-- Info técnica -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Stack Técnico — Ciclo VCF</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+            <div style="padding:16px;background:var(--bg-deep);border-radius:var(--radius);border:1px solid var(--border)">
+              <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-bottom:6px">CAPA 1 — COBOL ENGINE</div>
+              <div style="font-size:13px;color:var(--text-secondary);line-height:1.8">GnuCOBOL 3.x<br>IMPORTAR-VCF.cob<br>EXPORTAR-VCF.cob</div>
+            </div>
+            <div style="padding:16px;background:var(--bg-deep);border-radius:var(--radius);border:1px solid var(--border)">
+              <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-bottom:6px">CAPA 2 — BASE DE DATOS</div>
+              <div style="font-size:13px;color:var(--text-secondary);line-height:1.8">MySQL 8.x<br>DB: vladcrm<br>3 tablas · 20+ contactos</div>
+            </div>
+            <div style="padding:16px;background:var(--bg-deep);border-radius:var(--radius);border:1px solid var(--border)">
+              <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-bottom:6px">CAPA 3 — API BRIDGE</div>
+              <div style="font-size:13px;color:var(--text-secondary);line-height:1.8">Python Flask / Node.js<br>6 endpoints REST<br>Puerto 5000</div>
+            </div>
+            <div style="padding:16px;background:var(--bg-deep);border-radius:var(--radius);border:1px solid var(--border)">
+              <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-bottom:6px">CAPA 4 — WEB UI</div>
+              <div style="font-size:13px;color:var(--text-secondary);line-height:1.8">HTML5 · CSS3 · JS puro<br>Mobile First<br>Sin frameworks</div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </div><!-- /page-body -->
+  </div><!-- /main-content -->
+</div><!-- /app-wrapper -->
+
+
+<!-- ============================================================
+     MODAL — NUEVO / EDITAR CLIENTE
+     ============================================================ -->
+<div class="modal-overlay" id="modal-cliente">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-cliente-title">Nuevo Contacto</span>
+      <button class="modal-close">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="form-cliente" novalidate>
+        <input type="hidden" id="f-id" />
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="f-nombre">Nombre completo *</label>
+            <input type="text" id="f-nombre" placeholder="Ej: Carlos Gomez" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="f-telefono">Teléfono *</label>
+            <input type="tel" id="f-telefono" placeholder="Ej: 3201234567" />
+          </div>
+          <div class="form-group">
+            <label for="f-correo">Correo electrónico</label>
+            <input type="email" id="f-correo" placeholder="correo@ejemplo.com" />
+          </div>
+          <div class="form-group">
+            <label for="f-categoria">Categoría</label>
+            <select id="f-categoria">
+              <option value="prospecto">Prospecto</option>
+              <option value="cliente">Cliente</option>
+              <option value="proveedor">Proveedor</option>
+              <option value="inactivo">Inactivo</option>
+              <option value="prioritario">Prioritario</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="f-estado">Estado</label>
+            <select id="f-estado">
+              <option value="activo">Activo</option>
+              <option value="inactivo">Inactivo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="f-fuente">Fuente</label>
+            <select id="f-fuente">
+              <option value="manual">Manual</option>
+              <option value="VCF">VCF</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="f-fecha">Fecha de ingreso</label>
+            <input type="date" id="f-fecha" />
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="cerrarModal('modal-cliente')">Cancelar</button>
+      <button class="btn btn-primary" id="btn-guardar-cliente" onclick="document.getElementById('form-cliente').dispatchEvent(new Event('submit'))">
+        Guardar
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     MODAL — DETALLE CLIENTE
+     ============================================================ -->
+<div class="modal-overlay" id="modal-detalle">
+  <div class="modal" style="width:580px">
+    <div class="modal-header">
+      <span class="modal-title" id="det-nombre">—</span>
+      <button class="modal-close">×</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="detail-grid">
+        <div class="detail-item">
+          <div class="detail-label">Teléfono</div>
+          <div class="detail-value td-phone" id="det-telefono">—</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Correo</div>
+          <div class="detail-value" id="det-correo">—</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Categoría</div>
+          <div id="det-categoria">—</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Estado</div>
+          <div id="det-estado">—</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Fecha de ingreso</div>
+          <div class="detail-value" id="det-fecha">—</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Fuente</div>
+          <div class="detail-value" id="det-fuente">—</div>
+        </div>
+      </div>
+
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">
+        Historial de interacciones
+      </div>
+      <div class="timeline" id="det-timeline">
+        <div style="text-align:center;padding:20px"><div class="spinner"></div></div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="cerrarModal('modal-detalle')">Cerrar</button>
+      <button class="btn btn-primary" onclick="cerrarModal('modal-detalle'); abrirEdicion(state.clienteSeleccionado?.id_cliente)">
+        ✏️ Editar
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     MODAL — CONFIRMAR ELIMINAR
+     ============================================================ -->
+<div class="modal-overlay" id="modal-confirmar">
+  <div class="modal" style="width:400px">
+    <div class="modal-header">
+      <span class="modal-title">Confirmar eliminación</span>
+      <button class="modal-close">×</button>
+    </div>
+    <div class="modal-body" style="text-align:center;padding:30px 24px">
+      <div style="font-size:36px;margin-bottom:12px">⚠️</div>
+      <p style="color:var(--text-secondary);font-size:14px;line-height:1.6">
+        ¿Eliminar el contacto <strong id="confirm-nombre" style="color:var(--text-primary)">—</strong>?<br>
+        Esta acción no se puede deshacer.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="cerrarModal('modal-confirmar')">Cancelar</button>
+      <button class="btn btn-danger" id="btn-confirmar-eliminar">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+
+<script src="app.js"></script>
+</body>
+</html>
